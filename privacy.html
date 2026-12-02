@@ -19,7 +19,7 @@
 <div class="wrap">
   <p class="brand">Boardcut</p>
   <h1>Privacy Policy</h1>
-  <p class="meta">Effective date: July 3, 2026 · Last updated: October 8, 2026</p>
+  <p class="meta">Effective date: July 3, 2026 · Last updated: December 3, 2026</p>
 
   <div class="summary">
     <strong>Local project data, limited anonymous usage data.</strong> Everything you enter — projects, parts,
@@ -43,6 +43,18 @@
   purchase-related actions such as purchase taps, completed purchases, and restore taps. Each event contains
   the app version, a timestamp, an anonymous ID, the event name, and, when applicable, a Pro offer trigger or
   product SKU.</p>
+  <p><strong>Usage ranges (from version 1.5.28).</strong> To understand how Boardcut is used in aggregate (for example, occasional
+  hobby use versus frequent work use), the app counts a few things on your device and sends only the range
+  each count falls into, never the exact number: how many projects are saved (0, 1, 2–4, 5–9, 10+), how many
+  parts they hold in total (0, 1–9, 10–29, 30–99, 100+), on how many days the app was opened (1, 2–3, 4–7,
+  8–20, 21+), how many times a plan was exported (0, 1, 2–4, 5–14, 15+), which display units the projects use
+  (mm, inch, mixed, or none), and whether counting started at install or at an app update. These ranges are
+  sent at most once a week in a summary event and with a completed purchase.</p>
+  <p>The weekly summary event also includes your <strong>App Store storefront country</strong> (the country of
+  your App Store account, shown as a three-letter code for 15 larger markets and as “other” for all remaining
+  countries) and your <strong>purchase status</strong> in Boardcut (free, one-project PDF, or Pro). Boardcut
+  reads the storefront country from Apple’s StoreKit; it does not use location services, GPS, or your IP
+  address to determine it. The completed-purchase event does not include the country or purchase status.</p>
   <p>The anonymous ID is a UUID generated at random on your device. It is not associated with your name,
   email, an account, the advertising identifier (IDFA), or the device identifier (IDFV). Boardcut does not
   access IDFA or IDFV.</p>
@@ -52,12 +64,17 @@
   <p>Each request contains the app identifier (<code>a</code>), app version (<code>v</code>), random
   installation identifier (<code>d</code>), event name (<code>e</code>), timestamp (<code>t</code>), and a
   small properties object (<code>p</code>). Current properties contain only fixed internal screen or flow
-  names and, where relevant, an App Store product identifier. They cannot contain project names, dimensions,
-  notes, other user-entered content, or free-form text.</p>
+  names, where relevant an App Store product identifier, and the fixed usage ranges, storefront country
+  group, and purchase status described above. They cannot contain project names, dimensions, notes, other
+  user-entered content, exact counts, or free-form text.</p>
   <p>Cloudflare, Inc. hosts the endpoint as our infrastructure processor. Our Worker does not store source IP
   addresses, User-Agent headers, raw event bodies, raw timestamps, or raw installation identifiers. It stores
   daily aggregate counts and a per-day HMAC-SHA-256 hash of the random identifier, salted with the day and app
-  identifier so it changes each day. Cloudflare may process network metadata to deliver and secure its service
+  identifier so it changes each day. Usage ranges and storefront country groups are stored only as daily
+  counts for one range at a time, split by event and purchase status (for example, “weekly summary, free,
+  projects 5–9: 3 events”). These counts carry no identifier or hash, and the different ranges from one event
+  are not stored together as a combined record. The Worker does not derive a country from your IP address or
+  network headers. Cloudflare may process network metadata to deliver and secure its service
   under its data-processing terms.</p>
 
   <h2>Export, sharing, and deletion</h2>
@@ -117,7 +134,8 @@
   status only for refund review as described above. This may involve transfers outside the EU/EEA or UK,
   including to the United States, using safeguards such as the European Commission’s Standard Contractual
   Clauses and the UK transfer addendum where applicable.</p>
-  <p><strong>Retention.</strong> We do not retain raw events. Daily aggregate counts and per-day HMAC hashes are retained in a form not designed to identify a person. The current server code has no
+  <p><strong>Retention.</strong> We do not retain raw events. Daily aggregate counts (including the per-range
+  usage counts described above) and per-day HMAC hashes are retained in a form not designed to identify a person. The current server code has no
   automatic deletion period for those aggregate records. For optional refund-review sharing, the server stores
   the transaction identifiers and current consent choice, not the raw signed transaction, and currently has no
   automatic deletion period; turning the setting off updates the stored choice to withdrawn. On-device content
